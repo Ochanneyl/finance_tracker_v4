@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Finance Tracker",
+  "short_name": "Finance",
+  "description": "Catat pemasukan, pengeluaran, budget, dan tabunganmu.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf7f4",
+  "theme_color": "#3d312a",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

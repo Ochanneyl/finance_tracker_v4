@@ -1,0 +1,44 @@
+/* Dark mode overrides. Everything is scoped to html.dark so light mode is untouched. */
+html.dark { color-scheme: dark; }
+html.dark, html.dark body { background-color: #1a1512; color: #f1e8df; }
+@media (min-width: 640px) { html.dark body { background-color: #0f0c0a; } }
+html.dark .status-bar-fill { background-color: #1a1512; }
+html.dark ::-webkit-scrollbar-thumb { background: #4a3f37; }
+
+/* surfaces */
+html.dark .bg-white { background-color: #26201b; }
+html.dark .bg-\[\#fbf9f6\] { background-color: #1a1512; }
+html.dark .bg-white\/95 { background-color: rgba(38, 32, 27, 0.95); }
+html.dark .bg-gray-50, html.dark .bg-gray-100, html.dark .bg-\[\#f6f1eb\], html.dark .bg-\[\#fcfaf8\] { background-color: #2f2823; }
+html.dark .bg-gray-200 { background-color: #3a312b; }
+html.dark .bg-gray-300 { background-color: #4a3f37; }
+html.dark .bg-\[\#e6dcd0\] { background-color: #5a4a3e; }
+html.dark .hover\:bg-\[\#faf7f4\]:hover, html.dark .hover\:bg-\[\#f6f1eb\]:hover { background-color: #2f2823; }
+
+/* brand brown: lighter so it stays visible on a dark page (white text on it stays readable) */
+html.dark .bg-\[\#3d312a\] { background-color: #7a5a45; }
+html.dark .hover\:bg-\[\#2c221d\]:hover { background-color: #8a6650; }
+html.dark .peer-checked\:bg-\[\#3d312a\]\/5 { background-color: transparent; }
+html.dark .peer:checked ~ .peer-checked\:bg-\[\#3d312a\]\/5 { background-color: rgba(241, 232, 223, 0.08); }
+html.dark .peer:checked ~ .peer-checked\:border-\[\#3d312a\] { border-color: #d9c3ae; }
+html.dark .peer:checked ~ .peer-checked\:text-\[\#3d312a\] { color: #f1e8df; }
+
+/* text */
+html.dark .text-\[\#3d312a\] { color: #f1e8df; }
+html.dark .text-\[\#8c7e74\], html.dark .text-gray-500, html.dark .text-gray-400 { color: #b3a498; }
+html.dark .text-gray-600, html.dark .text-\[\#5e5047\], html.dark .text-\[\#6b5d54\] { color: #cdbfb3; }
+html.dark .placeholder\:text-gray-300::placeholder, html.dark input::placeholder { color: #6f6258; }
+html.dark .text-emerald-600 { color: #34d399; }
+html.dark .text-rose-600, html.dark .text-rose-500, html.dark .hover\:text-rose-600:hover { color: #fb7185; }
+html.dark .text-amber-800, html.dark .text-amber-700, html.dark .text-amber-600, html.dark .hover\:text-amber-700:hover { color: #fbbf24; }
+
+/* borders */
+html.dark .border-gray-100, html.dark .border-gray-200, html.dark .border-\[\#ede4da\], html.dark .border-\[\#f0e8de\] { border-color: #3a312b; }
+html.dark .border-\[\#fbf9f6\] { border-color: #1a1512; }
+html.dark .sm\:border-\[\#3d312a\] { border-color: #3a312b; }
+html.dark .border-rose-200 { border-color: rgba(251, 113, 133, 0.35); }
+
+/* tinted badges */
+html.dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.15); }
+html.dark .bg-rose-50, html.dark .hover\:bg-rose-50:hover { background-color: rgba(244, 63, 94, 0.15); }
+html.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.15); }

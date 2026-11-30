@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="p-5">
+    <!-- Header Profil & Notifikasi -->
+    <div class="flex justify-between items-center mb-6">
+        <div class="min-w-0">
+            <p class="text-sm font-medium text-[#8c7e74]">Halo,</p>
+            <h1 class="text-2xl font-extrabold text-[#3d312a] tracking-tight truncate">{{ nama_user }}!</h1>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+            <a href="{{ url_for('riwayat') }}" class="w-11 h-11 rounded-full bg-white border border-[#ede4da] flex items-center justify-center text-[#5e5047] hover:bg-[#faf7f4] active:scale-95 shadow-sm transition-all" title="Riwayat">
+                <i class="fa-solid fa-magnifying-glass text-base"></i>
+            </a>
+            <!-- Tombol Notifikasi Interaktif -->
+            <button type="button" onclick="toggleNotif()" class="w-11 h-11 rounded-full bg-white border border-[#ede4da] flex items-center justify-center text-[#5e5047] hover:bg-[#faf7f4] active:scale-95 shadow-sm relative focus:outline-none transition-all" title="Notifikasi">
+                <i class="fa-regular fa-bell text-base"></i>
+                <span class="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-rose-500 rounded-full"></span>
+            </button>
+            <!-- Tombol Akun (ganti password, ekspor, tema, keluar) -->
+            <a href="{{ url_for('akun') }}" class="w-11 h-11 rounded-full bg-white border border-[#ede4da] flex items-center justify-center text-[#5e5047] hover:bg-[#faf7f4] active:scale-95 shadow-sm transition-all" title="Akun" aria-label="Akun">
+                <i class="fa-solid fa-gear text-base"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Kotak Notifikasi Pop-up (Hidden by default, muncul saat lonceng diklik) -->
+    <div id="notif-box" class="hidden bg-white p-4 rounded-2xl border border-[#ede4da] shadow-md mb-6 transition-all">
+        <div class="flex justify-between items-center mb-2">
+            <h4 class="font-bold text-sm text-[#3d312a]"><i class="fa-solid fa-bell text-amber-600 mr-1.5"></i> Ringkasan Minggu Ini</h4>
+            <button type="button" onclick="toggleNotif()" class="w-7 h-7 rounded-full flex items-center justify-center text-[#8c7e74] hover:bg-[#f6f1eb] text-base font-bold">&times;</button>
+        </div>
+        <p class="text-xs leading-relaxed text-[#6b5d54]">Total pengeluaran kamu dalam 7 hari terakhir adalah <b class="text-rose-600 tabular-nums">Rp {{ keluar_minggu_ini | rupiah }}</b>. Tetap bijak mengatur keuangan ya!</p>
+    </div>
+
+    <!-- Kotak Saldo Utama dengan Sensor Mata -->
+    <div class="bg-[#3d312a] text-white p-6 rounded-3xl shadow-lg mb-6 relative overflow-hidden">
+        <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-white/5 rounded-full pointer-events-none"></div>
+        <div class="flex justify-between items-center mb-1.5">
+            <span class="text-xs text-stone-300 uppercase tracking-wider font-semibold">Saldo Saat Ini</span>
+            <!-- Tombol Mata Interaktif -->
+            <button type="button" onclick="toggleSaldo()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 text-stone-200 hover:text-white flex items-center justify-center focus:outline-none transition-all" aria-label="Tampilkan atau sembunyikan saldo">
+                <i id="eye-icon" class="fa-regular fa-eye text-base"></i>
+            </button>
+        </div>
+        <h2 id="saldo-text" class="text-3xl font-extrabold tracking-tight tabular-nums" data-value="Rp {{ saldo | rupiah }}" data-countup="{{ saldo }}" data-prefix="Rp ">Rp {{ saldo | rupiah }}</h2>
+    </div>
+
+    <!-- Pemilih Bulan -->
+    <div class="flex items-center justify-between mb-3.5 px-1">
+        <a href="{{ url_for('index', bulan=bulan_prev) }}" class="w-10 h-10 rounded-full bg-white border border-[#ede4da] flex items-center justify-center text-[#5e5047] active:scale-95 shadow-sm" aria-label="Bulan sebelumnya"><i class="fa-solid fa-chevron-left text-xs"></i></a>
+        <div class="text-center">
+            <p class="text-sm font-bold text-[#3d312a]">{{ label_bulan }}</p>
+            {% if not is_current %}<a href="{{ url_for('index') }}" class="text-xs font-bold text-amber-800 hover:underline">Kembali ke bulan ini</a>{% endif %}
+        </div>
+        {% if bulan_next %}
+        <a href="{{ url_for('index', bulan=bulan_next) }}" class="w-10 h-10 rounded-full bg-white border border-[#ede4da] flex items-center justify-center text-[#5e5047] active:scale-95 shadow-sm" aria-label="Bulan berikutnya"><i class="fa-solid fa-chevron-right text-xs"></i></a>
+        {% else %}
+        <span class="w-10 h-10 opacity-0" aria-hidden="true"></span>
+        {% endif %}
+    </div>
+
+    <!-- Ringkasan Pemasukan & Pengeluaran -->
+    <div class="grid grid-cols-2 gap-3.5 mb-6">
+        <div class="bg-white p-4 rounded-2xl border border-[#ede4da] shadow-sm min-w-0">
+            <div class="w-9 h-9 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 mb-2.5">
+                <i class="fa-solid fa-arrow-trend-up text-sm"></i>
+            </div>
+            <p class="text-xs text-[#8c7e74] font-medium">Pemasukan</p>
+            <p class="text-[15px] font-extrabold text-emerald-600 mt-1 tabular-nums truncate" data-countup="{{ masuk_bulan }}" data-prefix="Rp ">Rp {{ masuk_bulan | rupiah }}</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-[#ede4da] shadow-sm min-w-0">
+            <div class="w-9 h-9 rounded-full bg-rose-50 flex items-center justify-center text-rose-600 mb-2.5">
+                <i class="fa-solid fa-arrow-trend-down text-sm"></i>
+            </div>
+            <p class="text-xs text-[#8c7e74] font-medium">Pengeluaran</p>
+            <p class="text-[15px] font-extrabold text-rose-600 mt-1 tabular-nums truncate" data-countup="{{ keluar_bulan }}" data-prefix="Rp ">Rp {{ keluar_bulan | rupiah }}</p>
+        </div>
+    </div>
+
+    <!-- Grafik Mini 7 Hari Terakhir -->
+    <div class="bg-white p-5 rounded-3xl border border-[#ede4da] shadow-sm mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-[15px] text-[#3d312a]">Ringkasan 7 Hari Terakhir</h3>
+            <a href="{{ url_for('budget') }}" class="text-xs text-amber-800 font-bold hover:underline py-1">Lihat Detail &gt;</a>
+        </div>
+        <div class="flex justify-between items-end h-28 pt-4 px-2 border-b border-[#f0e8de] pb-2">
+            {% for i in range(7) %}
+            <div class="flex flex-col items-center space-y-1.5 flex-1">
+                <div class="w-full flex justify-center items-end space-x-1 h-20">
+                    <div class="w-2.5 bg-[#3d312a] rounded-t-full" style="height: {% if data_masuk_grafik[i] > 0 %}{{ [ (data_masuk_grafik[i] / 500000 * 70) | int, 100 ] | min }}{% else %}4{% endif %}px;"></div>
+                    <div class="w-2.5 bg-[#e6dcd0] rounded-t-full" style="height: {% if data_keluar_grafik[i] > 0 %}{{ [ (data_keluar_grafik[i] / 500000 * 70) | int, 100 ] | min }}{% else %}4{% endif %}px;"></div>
+                </div>
+                <span class="text-xs font-medium text-[#8c7e74]">{{ hari_labels[i] }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Transaksi Terakhir -->
+    <div>
+        <div class="flex justify-between items-center mb-3.5">
+            <h3 class="font-bold text-[15px] text-[#3d312a]">Transaksi Terakhir</h3>
+            <a href="{{ url_for('riwayat') }}" class="text-xs text-amber-800 font-bold hover:underline py-1">Lihat Semua &gt;</a>
+        </div>
+        
+        <div class="space-y-3">
+            {% if transaksi_terakhir %}
+                {% for t in transaksi_terakhir %}
+                <div class="bg-white p-4 rounded-2xl border border-[#ede4da] shadow-sm flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-11 h-11 shrink-0 rounded-2xl {% if t.jenis == 'pemasukan' %}bg-emerald-50 text-emerald-600{% else %}bg-amber-50 text-amber-800{% endif %} flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-[15px] text-[#3d312a] truncate">{{ t.catatan if t.catatan else t.kategori }}</h4>
+                            <p class="text-xs font-medium text-[#8c7e74] mt-0.5 truncate">{{ t.kategori }} • {{ t.tanggal }}</p>
+                        </div>
+                    </div>
+                    <span class="font-extrabold text-[15px] tabular-nums shrink-0 {% if t.jenis == 'pemasukan' %}text-emerald-600{% else %}text-rose-600{% endif %}">
+                        {% if t.jenis == 'pemasukan' %}+{% else %}-{% endif %}Rp {{ t.jumlah | rupiah }}
+                    </span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-9 bg-white rounded-2xl border border-[#ede4da]">
+                    <p class="text-sm text-[#8c7e74]">Belum ada transaksi. Yuk catat lewat tombol + di bawah!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    let isHidden = false;
+    function toggleSaldo() {
+        const saldoEl = document.getElementById('saldo-text');
+        const eyeIcon = document.getElementById('eye-icon');
+        const realValue = saldoEl.getAttribute('data-value');
+        
+        if (!isHidden) {
+            saldoEl.innerText = "Rp ••••••••";
+            eyeIcon.className = "fa-regular fa-eye-slash text-base";
+            isHidden = true;
+        } else {
+            saldoEl.innerText = realValue;
+            eyeIcon.className = "fa-regular fa-eye text-base";
+            isHidden = false;
+        }
+    }
+
+    function toggleNotif() {
+        const notifBox = document.getElementById('notif-box');
+        notifBox.classList.toggle('hidden');
+    }
+</script>
+{% endblock %}

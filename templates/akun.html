@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="p-5 space-y-4">
+    <div class="flex items-center justify-between">
+        <div class="min-w-0">
+            <p class="text-sm text-gray-500">Akun</p>
+            <h1 class="text-xl font-bold text-[#3d312a] truncate">{{ user.nama }}</h1>
+            <p class="text-xs text-[#8c7e74]">@{{ user.username }}</p>
+        </div>
+        <a href="{{ url_for('index') }}" class="w-11 h-11 rounded-full bg-white border border-[#ede4da] flex items-center justify-center text-[#5e5047] active:scale-95 shadow-sm" aria-label="Kembali"><i class="fa-solid fa-xmark"></i></a>
+    </div>
+
+    <!-- Tampilan -->
+    <div class="bg-white p-4 rounded-3xl border border-gray-100 shadow-sm">
+        <h3 class="font-bold text-[15px] text-[#3d312a] mb-3">Tampilan</h3>
+        <div class="grid grid-cols-3 gap-2" role="group" aria-label="Tema">
+            <button type="button" data-theme="light" class="theme-btn py-2.5 rounded-xl text-xs font-bold border border-gray-200 text-[#3d312a]"><i class="fa-regular fa-sun mr-1"></i>Terang</button>
+            <button type="button" data-theme="dark" class="theme-btn py-2.5 rounded-xl text-xs font-bold border border-gray-200 text-[#3d312a]"><i class="fa-regular fa-moon mr-1"></i>Gelap</button>
+            <button type="button" data-theme="system" class="theme-btn py-2.5 rounded-xl text-xs font-bold border border-gray-200 text-[#3d312a]"><i class="fa-solid fa-mobile-screen mr-1"></i>Otomatis</button>
+        </div>
+    </div>
+
+    <!-- Ekspor -->
+    <div id="ekspor" class="bg-white p-4 rounded-3xl border border-gray-100 shadow-sm">
+        <h3 class="font-bold text-[15px] text-[#3d312a] mb-1">Ekspor Transaksi (CSV)</h3>
+        <p class="text-xs text-[#8c7e74] mb-3">Kosongkan bulan untuk mengunduh semua transaksi. Pilih "Excel Indonesia" jika Excel menampilkan semuanya dalam satu kolom.</p>
+        <form action="{{ url_for('export_csv') }}" method="GET" data-no-loading class="space-y-3">
+            <input type="month" name="bulan" max="{{ bulan_maks }}" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-2xl text-xs font-semibold text-[#3d312a] focus:outline-none" aria-label="Bulan (opsional)">
+            <div class="grid grid-cols-2 gap-2">
+                <button type="submit" name="pemisah" value="koma" class="bg-[#3d312a] text-white py-3 rounded-2xl text-xs font-bold shadow-sm">Unduh CSV</button>
+                <button type="submit" name="pemisah" value="titikkoma" class="bg-gray-50 border border-gray-200 text-[#3d312a] py-3 rounded-2xl text-xs font-bold">Excel Indonesia</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Ganti password -->
+    <div class="bg-white p-4 rounded-3xl border border-gray-100 shadow-sm">
+        <h3 class="font-bold text-[15px] text-[#3d312a] mb-3">Ganti Password</h3>
+        {% if error %}<div class="mb-3 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold">{{ error }}</div>{% endif %}
+        {% if sukses %}<div class="mb-3 p-3 rounded-2xl bg-emerald-50 text-emerald-600 text-xs font-semibold">{{ sukses }}</div>{% endif %}
+        <form action="{{ url_for('akun') }}" method="POST" class="space-y-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="password" name="password_lama" required autocomplete="current-password" placeholder="Password lama" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-2xl text-xs font-semibold text-[#3d312a] focus:outline-none">
+            <input type="password" name="password_baru" required minlength="6" autocomplete="new-password" placeholder="Password baru (min. 6 karakter)" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-2xl text-xs font-semibold text-[#3d312a] focus:outline-none">
+            <input type="password" name="password_ulang" required minlength="6" autocomplete="new-password" placeholder="Ulangi password baru" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-2xl text-xs font-semibold text-[#3d312a] focus:outline-none">
+            <button type="submit" class="w-full bg-[#3d312a] text-white py-3 rounded-2xl text-xs font-bold shadow-sm">Simpan Password Baru</button>
+        </form>
+    </div>
+
+    <a href="{{ url_for('logout') }}" class="block text-center bg-rose-50 text-rose-600 py-3 rounded-2xl text-sm font-bold border border-rose-200 active:scale-95"><i class="fa-solid fa-right-from-bracket mr-1.5"></i>Keluar</a>
+</div>
+
+<script>
+    function markTheme() {
+        const current = window.getTheme ? window.getTheme() : 'light';
+        document.querySelectorAll('.theme-btn').forEach(b => {
+            const on = b.dataset.theme === current;
+            b.classList.toggle('bg-[#3d312a]', on);
+            b.classList.toggle('text-white', on);
+            b.classList.toggle('text-[#3d312a]', !on);
+            b.setAttribute('aria-pressed', on);
+        });
+    }
+    document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => { setTheme(b.dataset.theme); markTheme(); }));
+    markTheme();
+</script>
+{% endblock %}

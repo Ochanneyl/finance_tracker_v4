@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="p-5">
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <p class="text-sm text-gray-500">Analisis Keuangan</p>
+            <h1 class="text-xl font-bold text-[#3d312a]">Statistik & Budget 📊</h1>
+        </div>
+    </div>
+
+    <!-- Grafik Donut Pengeluaran per Kategori -->
+    <div class="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-xs text-[#3d312a]">Rincian Pengeluaran Bulan Ini</h3>
+            <span class="text-[11px] bg-amber-50 text-amber-800 px-2.5 py-1 rounded-lg font-bold">Bulan Ini</span>
+        </div>
+
+        {% if labels_kategori %}
+        <div class="relative w-48 h-48 mx-auto my-4">
+            <canvas id="donutChart"></canvas>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span class="text-[10px] text-gray-400">Total Keluar</span>
+                <span class="text-xs font-extrabold text-[#3d312a]">Rp {{ total_pengeluaran_bulan | rupiah }}</span>
+            </div>
+        </div>
+
+        <div class="space-y-2.5 mt-4 pt-3 border-t border-gray-100">
+            {% for i in range(labels_kategori|length) %}
+            <div class="flex justify-between items-center text-xs">
+                <span class="font-semibold text-gray-600">{{ labels_kategori[i] }}</span>
+                <span class="font-bold text-[#3d312a]">Rp {{ values_kategori[i] | rupiah }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-8">
+            <p class="text-xs text-gray-400">Belum ada pengeluaran bulan ini. Coba tambah lewat tombol + di bawah!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Form Atur Batas Budget -->
+    <div class="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm mb-6">
+        <h3 class="font-bold text-xs text-[#3d312a] mb-3">Atur Batas Maksimal Budget</h3>
+        <form action="{{ url_for('budget') }}" method="POST" class="space-y-3">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <select name="kategori" required class="w-full bg-gray-50 border border-gray-200 p-3 rounded-2xl text-xs font-semibold text-[#3d312a] focus:outline-none">
+                <option value="Makanan">Makanan</option>
+                <option value="Transportasi">Transportasi</option>
+                <option value="Belanja">Belanja</option>
+                <option value="Pendidikan">Pendidikan</option>
+                <option value="Hiburan">Hiburan</option>
+                <option value="Kesehatan">Kesehatan</option>
+                <option value="Lainnya">Lainnya</option>
+            </select>
+            <input type="number" name="batas_nominal" required placeholder="Batas nominal (Rp)..." class="w-full bg-gray-50 border border-gray-200 p-3 rounded-2xl text-xs font-semibold text-[#3d312a] focus:outline-none">
+            <button type="submit" class="w-full bg-[#3d312a] text-white py-3 rounded-2xl font-bold text-xs shadow-md">
+                Simpan Budget
+            </button>
+        </form>
+    </div>
+
+    <!-- Progress Budget yang Sudah Diatur -->
+    {% if data_budget %}
+    <div class="space-y-3">
+        <h3 class="font-bold text-xs text-[#3d312a]">Monitor Batas Budget</h3>
+        {% for b in data_budget %}
+        <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
+            <div class="flex justify-between items-center mb-1.5 text-xs">
+                <span class="font-bold text-[#3d312a]">{{ b.kategori }}</span>
+                <span class="text-gray-500">Rp {{ b.terpakai | rupiah }} / <b>Rp {{ b.batas | rupiah }}</b>{% if b.lebih %} <span class="text-rose-500 font-bold">· lebih Rp {{ b.lebih | rupiah }}</span>{% endif %}</span>
+            </div>
+            <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                <div class="h-full rounded-full {% if b.persen > 85 %}bg-rose-500{% else %}bg-[#3d312a]{% endif %}" style="width: {{ b.persen }}%;"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const labels = {{ labels_kategori | tojson }};
+    const dataValues = {{ values_kategori | tojson }};
+
+    const dark = document.documentElement.classList.contains('dark');
+
+    if (labels.length > 0) {
+        const ctx = document.getElementById('donutChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: dataValues,
+                    backgroundColor: [dark ? '#c9a889' : '#3d312a', '#8c6d58', '#c8b6a6', '#e6ccb2', '#6b705c', '#a5a58d', '#d4a373'],
+                    borderWidth: 2,
+                    borderColor: dark ? '#26201b' : '#ffffff'
+                }]
+            },
+            options: {
+                cutout: '70%',
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}
